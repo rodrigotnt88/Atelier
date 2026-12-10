@@ -1,0 +1,234 @@
+/* ============================================================
+   MOVIMENTO V2 — "o fio"
+   Camada aditiva sobre o CSS do site. Nada aqui muda cor, fonte ou copy.
+   Estados escondidos só existem com html.am-motion (JS carregou e a pessoa
+   não pediu movimento reduzido). Sem JS ou com movimento reduzido, tudo
+   aparece de imediato.
+   ============================================================ */
+
+.am-root {
+  --thread: #A9794F;          /* fio de costura, derivado do tom quente já usado nos depoimentos */
+  --thread-glow: #F1C59C;
+  overflow-x: clip;           /* corrige o cabeçalho sticky: "hidden" fazia o .am-root virar o contentor de scroll */
+}
+
+/* cabeçalho já é sticky de verdade; sobre a faixa escura dos depoimentos 82% de creme virava cinza turvo */
+html.am-motion .am-topbar.is-stuck { background: rgba(247,241,232,.95); }
+
+/* ------------------------------------------------------------
+   1. Títulos: palavra a palavra, por máscara
+   ------------------------------------------------------------ */
+.am-w { display: inline-block; vertical-align: top; overflow: hidden; padding: .14em .07em .22em; margin: -.14em -.07em -.22em; }
+.am-w > span { display: inline-block; }
+.am-split[data-delay="1"] { --d: 120ms; }
+.am-split[data-delay="2"] { --d: 240ms; }
+.am-split[data-delay="3"] { --d: 360ms; }
+
+html.am-motion .am-w > span {
+  transform: translateY(112%);
+  transition: transform 1s var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 60ms);
+}
+html.am-motion .am-split.is-in .am-w > span,
+html.am-motion .is-in .am-split .am-w > span { transform: none; }   /* o gatilho pode ser o próprio título ou o bloco .am-reveal que o contém */
+
+/* o título já tem máscara: o fade do .am-reveal sai */
+html.js.am-motion .am-split.am-reveal,
+html.js.am-motion .am-split.am-reveal.is-in { opacity: 1; transform: none; transition: none; }
+
+/* ------------------------------------------------------------
+   2. Fotos: cortina que sobe, com a imagem a assentar por dentro
+   ------------------------------------------------------------ */
+html.am-motion [data-am-unveil] {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.25s var(--ease-out-expo) var(--d, 0ms);
+}
+html.am-motion [data-am-unveil].is-in,
+html.am-motion .is-in [data-am-unveil] { clip-path: inset(-160px); }   /* negativo: não corta a sombra da moldura */
+
+html.am-motion .am-hero__photo.am-hold { clip-path: inset(100% 0 0 0) !important; }
+
+html.am-motion [data-am-unveil] > img {
+  scale: calc(var(--img-rest, 1) + .16);
+  transition: scale 1.9s var(--ease-out-expo) var(--d, 0ms), transform 1.1s cubic-bezier(.2,.7,.2,1);
+}
+html.am-motion [data-am-unveil].is-in > img,
+html.am-motion .is-in [data-am-unveil] > img { scale: var(--img-rest, 1); }
+
+/* molduras que já eram .am-reveal: sem fade nem deslocamento, só a cortina */
+html.js.am-motion [data-am-unveil].am-reveal,
+html.js.am-motion [data-am-unveil].am-reveal.is-in { opacity: 1; transform: none; transition: clip-path 1.25s var(--ease-out-expo) var(--d, 0ms); }
+/* Molduras que são elas próprias observadas (.am-reveal) e não a hero: o Chromium não dá
+   "visível" a um elemento recortado a 100%, o observador nunca dispararia e a foto não aparecia.
+   Aqui o recorte vai para a imagem; a moldura fica inteira (com o fundo blush) e a foto desenha-se lá dentro. */
+html.am-motion [data-am-unveil].am-reveal:not(.am-hero__photo) { clip-path: none; }
+html.am-motion [data-am-unveil].am-reveal:not(.am-hero__photo) > img {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.25s var(--ease-out-expo) var(--d, 0ms), scale 1.9s var(--ease-out-expo) var(--d, 0ms), transform 1.1s cubic-bezier(.2,.7,.2,1);
+}
+html.am-motion [data-am-unveil].am-reveal.is-in:not(.am-hero__photo) > img { clip-path: inset(0); }
+
+html.js.am-motion .am-hero__photo.am-reveal,
+html.js.am-motion .am-hero__photo.am-reveal.is-in {
+  transform: translate3d(var(--hero-x), var(--hero-y), 0);   /* devolve o parallax do rato, que estava anulado pelo .am-reveal */
+  transition: clip-path 1.25s var(--ease-out-expo) var(--d, 0ms), transform .18s ease-out;
+}
+html.am-motion .am-hero__photo.is-in::before { animation-delay: 1.05s; }
+
+/* ------------------------------------------------------------
+   3. O fio: ponto de costura que se desenha
+   ------------------------------------------------------------ */
+.am-hero__title::after {
+  height: 2px; bottom: -18px; width: clamp(90px, 9vw, 132px);
+  background: repeating-linear-gradient(90deg, var(--thread) 0 6px, transparent 6px 11px);
+}
+html.js .am-hero__title::after { transform: none; }
+html.am-motion .am-hero__title::after { clip-path: inset(0 100% 0 0); transition: clip-path 1.4s var(--ease-out-expo) .9s; }
+html.am-motion .am-hero__title.is-in::after { clip-path: inset(0); }
+
+/* ------------------------------------------------------------
+   4. Scroll amarrado (CSS puro, compositor). Sem suporte: tudo visível.
+   ------------------------------------------------------------ */
+@keyframes am-drift { from { translate: 0 -4%; } to { translate: 0 5%; } }
+@keyframes am-sw { to { opacity: 1; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.am-motion .am-hero__photo > img { animation: am-drift linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    html.am-motion .am-inspire p { view-timeline: --am-insp block; }
+    html.am-motion .am-inspire p.am-reveal, html.js.am-motion .am-inspire p.am-reveal.is-in { opacity: 1; transform: none; transition: none; }
+    html.am-motion .am-sw {
+      opacity: .16;
+      animation: am-sw linear both;
+      animation-timeline: --am-insp;
+      animation-range:
+        cover calc(12% + var(--i) * (30% / var(--n)))
+        cover calc(12% + var(--i) * (30% / var(--n)) + 14%);
+    }
+  }
+}
+
+/* ------------------------------------------------------------
+   5. O processo: foto presa, passos que rolam, fio que avança
+   ------------------------------------------------------------ */
+.am-process { padding-bottom: 130px; }
+.am-process__body { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 90px); align-items: start; }
+.am-process__media { position: sticky; top: 14vh; }
+.am-process__stack { position: relative; height: min(70vh, 640px); background: var(--blush-deep); overflow: hidden; box-shadow: 0 28px 60px rgba(27,24,21,.12); }
+
+.am-shot { position: absolute; inset: 0; margin: 0; clip-path: inset(100% 0 0 0); transition: clip-path 1.1s var(--ease-out-expo); }
+.am-shot.is-from-top { clip-path: inset(0 0 100% 0); }
+.am-shot.is-on { clip-path: inset(0); }
+.am-shot.is-reset, .am-shot.is-reset img { transition: none; }
+.am-shot img { width: 100%; height: 100%; object-fit: cover; scale: 1.12; transition: scale 1.7s var(--ease-out-expo); }
+.am-shot.is-on img { scale: 1; }
+
+.am-process__list { --p: 0; --t0: 14px; --t1: calc(100% - 14px); position: relative; list-style: none; margin: 0; padding: 0; counter-reset: am-step; }
+.am-process__list::before, .am-process__list::after {
+  content: ""; position: absolute; left: 5px; width: 2px; top: var(--t0); height: calc(var(--t1) - var(--t0)); pointer-events: none;
+  background: repeating-linear-gradient(180deg, var(--c) 0 7px, transparent 7px 12px);
+}
+.am-process__list::before { --c: rgba(27,24,21,.22); }
+.am-process__list::after { --c: var(--thread); clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0); }
+
+.am-process__step { counter-increment: am-step; position: relative; min-height: 44vh; padding: 0 0 0 46px; }
+.am-process__step:last-child { min-height: 30vh; }
+.am-process__node {
+  position: absolute; left: 0; top: 8px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--white); border: 1px solid rgba(27,24,21,.4);
+  transition: background .4s ease, border-color .4s ease, transform .5s var(--ease-out);
+}
+.am-process__step.is-past .am-process__node { background: var(--thread); border-color: var(--thread); }
+.am-process__step.is-active .am-process__node { background: var(--ink); border-color: var(--ink); transform: scale(1.3); }
+.am-process__step::before { content: counter(am-step, decimal-leading-zero); display: block; margin: 0 0 8px; font-size: 11px; letter-spacing: .16em; color: var(--charcoal); }
+.am-process__step strong { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(22px, 2.1vw, 28px); color: var(--charcoal); transition: color .4s ease, transform .5s var(--ease-out); }
+.am-process__step.is-active strong { color: var(--ink); transform: translateX(6px); }
+.am-process__step small { display: block; max-width: 40ch; margin-top: 10px; color: var(--charcoal); font-size: 13.5px; line-height: 1.7; font-weight: 300; }
+.am-process__cta { padding-left: 46px; margin-top: 8px; }
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .am-process__body { gap: 36px; }
+  .am-process__stack { height: min(56vh, 520px); }
+  .am-process__step { min-height: 40vh; padding-left: 38px; }
+  .am-process__cta { padding-left: 38px; }
+}
+@media (max-width: 700px) {
+  .am-process { padding-bottom: 90px; }
+  .am-process__body { grid-template-columns: 1fr; gap: 26px; }
+  .am-process__media { top: 84px; z-index: 3; margin: 0 -6vw; padding: 0 6vw 14px; background: var(--white); }
+  .am-process__stack { height: min(34vh, 300px); min-height: 200px; }
+  .am-shot img { object-position: 50% 28%; }
+  .am-process__step { min-height: 30vh; padding-left: 40px; }
+  .am-process__step:last-child { min-height: 18vh; }
+  .am-process__cta { padding-left: 40px; }
+}
+
+/* ------------------------------------------------------------
+   6. Inspiração para si: ritmo na galeria
+   ------------------------------------------------------------ */
+@media (min-width: 641px) {
+  .am-bride { width: clamp(230px, 19vw, 280px); }
+  .am-bride:nth-child(even) { margin-top: 38px; }
+  .am-brides__row { align-items: flex-start; padding-bottom: 22px; }
+}
+.am-rail { position: relative; height: 1px; margin-top: 6px; background: rgba(27,24,21,.2); }
+.am-rail span {
+  --vis: .3; --r: 0;
+  position: absolute; left: 0; top: -1px; height: 3px; width: calc(var(--vis) * 100%); background: var(--ink);
+  transform: translateX(calc(var(--r) * (1 / var(--vis) - 1) * 100%));
+}
+
+/* ------------------------------------------------------------
+   7. Depoimentos: uma voz de cada vez, com a foto da noiva
+   ------------------------------------------------------------ */
+.am-testi { padding: 120px 6vw 130px; }
+.am-quotes { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 110px); align-items: center; max-width: 1180px; margin: 0 auto; }
+.am-quotes__photo { position: relative; width: min(100%, 380px); aspect-ratio: 3 / 4; justify-self: end; overflow: hidden; background: rgba(247,241,232,.08); }
+.am-quotes__stage { display: grid; }
+.am-quote > figure { margin: 0; }
+.am-quote { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transform: translateY(14px); filter: blur(3px);
+  transition: opacity .2s ease-out, transform .2s ease-out, filter .2s ease-out, visibility 0s linear .2s; }
+.am-quote.is-on { opacity: 1; visibility: visible; transform: none; filter: none;
+  transition: opacity .6s var(--ease-out-expo) .12s, transform .6s var(--ease-out-expo) .12s, filter .6s var(--ease-out-expo) .12s, visibility 0s; }
+.am-quote .am-testi__stars svg { fill: var(--thread-glow); }
+.am-quote__text { margin: 24px 0 26px; max-width: 30ch; color: var(--cream); font-family: var(--display); font-style: italic; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.4; text-wrap: pretty; }
+.am-quote__author { color: rgba(247,241,232,.74); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.am-quotes__tabs { display: flex; flex-wrap: wrap; gap: 4px 30px; margin-top: 42px; }
+.am-quotes__tab { position: relative; min-height: 44px; padding: 12px 2px 16px; background: none; border: 0; cursor: pointer; color: rgba(247,241,232,.68); font: 500 11px var(--body); letter-spacing: .14em; text-transform: uppercase; transition: color .3s ease; }
+.am-quotes__tab:hover, .am-quotes__tab.is-on { color: var(--cream); }
+.am-quotes__tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; clip-path: inset(0 100% 0 0); transition: clip-path .6s var(--ease-out-expo);
+  background: repeating-linear-gradient(90deg, var(--thread-glow) 0 6px, transparent 6px 11px); }
+.am-quotes__tab.is-on::after { clip-path: inset(0); }
+.am-testi button:focus-visible { outline-color: var(--cream); }
+@media (max-width: 700px) {
+  .am-quotes { grid-template-columns: 1fr; gap: 34px; }
+  .am-quotes__photo { width: min(62vw, 280px); justify-self: start; }
+}
+
+/* sem JavaScript: fio completo e cabeçalho legível sobre a faixa escura */
+html:not(.js) .am-process__list { --p: 1; }
+html:not(.js) .am-topbar { background: rgba(247,241,232,.95); }
+
+/* ------------------------------------------------------------
+   8. FAQ: abre e fecha com altura animada (onde o navegador já suporta)
+   ------------------------------------------------------------ */
+@supports (interpolate-size: allow-keywords) {
+  .am-faq details { interpolate-size: allow-keywords; }
+  .am-faq details::details-content { block-size: 0; overflow: clip; transition: block-size .38s var(--ease-out), content-visibility .38s allow-discrete; }
+  .am-faq details[open]::details-content { block-size: auto; }
+}
+
+/* ------------------------------------------------------------
+   9. Fecho: o nome e o último ponto
+   ------------------------------------------------------------ */
+.am-wordmark__stitch { display: block; width: min(1040px, 88%); height: 2px; margin: 30px auto 0; background: repeating-linear-gradient(90deg, var(--thread) 0 8px, transparent 8px 15px); }
+html.am-motion .am-wordmark__name .am-w > span { transition-duration: 1.2s; transition-delay: calc(var(--i, 0) * 160ms); }
+html.am-motion .am-wordmark__stitch { clip-path: inset(0 100% 0 0); transition: clip-path 1.9s var(--ease-out-expo) .75s; }
+html.am-motion .am-wordmark__name.is-in + .am-wordmark__stitch { clip-path: inset(0); }
+
+/* ------------------------------------------------------------
+   Movimento reduzido: menos e mais suave, nunca zero informação
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .am-process__stack .am-shot, .am-quotes__photo .am-shot { transition: none; }
+  .am-quote, .am-quote.is-on { transition: none; filter: none; transform: none; }
+}

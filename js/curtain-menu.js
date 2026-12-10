@@ -86,6 +86,8 @@
  * - fx.setLang('pt' | 'en') changes the words and the screen reader texts in place (the words are never re-rendered).
  * - Menu texts exist in Portuguese and English (strings). The layout formula counts the real number of words.
  * - The placeholder pictures and the shared card helpers were removed; the pictures are the atelier photographs.
+ * - Compact layout (css/menu-compact.css): the panel is a card next to the button instead of the whole screen. Each item
+ *   can carry an SVG icon (items[i].icon, markup string); the word lives in a .ct-label span so setLang keeps the icon.
  */
 (function (global) {
   'use strict';
@@ -542,7 +544,9 @@
         '<div class="ct-drop"><section class="ct-menu ck-panel" data-size="lg" aria-label="' + str().menu + '" aria-hidden="true"><nav class="ct-list" aria-label="' + str().nav + '">' +
         ITEMS.map(
           (item, i) =>
-            '<a href="' + item.href + '" class="ct-item ck-row ck-text" data-strong data-i="' + i + '" tabindex="-1"></a>',
+            '<a href="' + item.href + '" class="ct-item ck-row ck-text" data-strong data-i="' + i + '" tabindex="-1">' +
+            (item.icon ? '<span class="ct-ico" aria-hidden="true">' + item.icon + '</span>' : '') +
+            '<span class="ct-label"></span></a>',
         ).join('') +
         '</nav>' +
         '<div class="ct-shot" aria-hidden="true">' +
@@ -784,7 +788,7 @@
       return false;
     });
     function applyLabels() {
-      items.forEach((it, i) => (it.textContent = labelOf(ITEMS[i])));
+      items.forEach((it, i) => ((it.querySelector('.ct-label') || it).textContent = labelOf(ITEMS[i])));
       menu.setAttribute('aria-label', str().menu);
       element.querySelector('.ct-list').setAttribute('aria-label', str().nav);
       btn.setAttribute('aria-label', open ? str().close : str().open);

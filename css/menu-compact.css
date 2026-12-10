@@ -1,0 +1,44 @@
+/* ============================================================
+   MENU CORTINA COMPACTO
+   Mantém o efeito (cortina que desce, palavras que sobem, pré-visualização
+   no hover) mas troca o ecrã inteiro por um cartão junto ao botão, com
+   letra menor e um ícone de linha por secção.
+   ============================================================ */
+.am-curtain { --ct-thread: #A9794F; }
+
+/* por trás: página ainda visível, clicar fora fecha o menu */
+.ct-drop::before { background: rgba(247, 241, 232, .9); }
+
+.ct-menu {
+  inset: auto;
+  top: 72px; right: var(--am-bx);
+  width: min(468px, calc(100vw - 2 * var(--am-bx)));
+  display: flex; align-items: center; gap: 24px;
+  padding: 12px 28px;
+  border: 1px solid rgba(27, 24, 21, .08); border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(27, 24, 21, .16);
+}
+.ct-list { position: static; flex: 1 1 auto; min-width: 0; }
+
+/* linha: ícone + palavra, separadas por um pontilhado de costura */
+.ct-item {
+  display: flex; align-items: center; gap: 16px; width: 100%;
+  min-height: 52px; padding: 6px 0;
+  font-size: 27px; line-height: 1.15; letter-spacing: -.01em;
+  background: repeating-linear-gradient(90deg, rgba(27, 24, 21, .26) 0 6px, transparent 6px 11px) left bottom / 100% 1px no-repeat;
+}
+.ct-item:last-child { background: none; }
+.ct-ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; color: var(--ink); transition: color .3s ease, transform .45s var(--ct-ease); }
+.ct-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ct-label { display: block; transition: transform .45s var(--ct-ease); }
+.ct-item.is-hot .ct-ico { color: var(--ct-thread); transform: translateX(2px); }
+.ct-item.is-hot .ct-label { transform: translateX(5px); }
+
+/* pré-visualização pequena, centrada na altura da lista */
+.ct-shot { position: relative; inset: auto; left: auto; top: auto; flex: none; align-self: center; width: 128px; height: 160px; }
+
+@media (max-width: 760px) {
+  .ct-menu { top: 70px; width: min(312px, calc(100vw - 2 * var(--am-bx) - 12px)); padding: 6px 20px; }
+  .ct-item { font-size: 24px; min-height: 54px; }
+  .ct-shot { display: none; }
+}
