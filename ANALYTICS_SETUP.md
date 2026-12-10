@@ -46,3 +46,17 @@ Os eventos não enviam nome, telefone, email, mensagem ou data. O formulário co
 4. Aceitar analytics e verificar os eventos no Meta Test Events, DebugView do GA4 e TikTok Events Manager.
 5. Testar clique no WhatsApp e submissão válida do formulário.
 6. Confirmar que nenhum dado pessoal aparece nos payloads de analytics.
+
+## Links de campanha (UTM)
+
+O site lê `utm_source`, `utm_medium` e `utm_campaign` do endereço de entrada. Quando existem, a origem segue no fim da mensagem de WhatsApp (botões e formulário), numa linha `Origem: ...`, para o atelier saber de que anúncio veio cada conversa. Visitas sem UTM enviam a mensagem normal. Os valores ficam só na sessão do browser (`sessionStorage`), com letras, números, espaços, `.`, `+` e `-`, até 40 caracteres.
+
+Exemplos de endereços a usar nos anúncios:
+
+```
+https://www.atelierashleymedina.com/?utm_source=instagram&utm_medium=paid&utm_campaign=consulta-privada
+https://www.atelierashleymedina.com/?utm_source=tiktok&utm_medium=paid&utm_campaign=consulta-privada
+https://www.atelierashleymedina.com/?utm_source=google&utm_medium=cpc&utm_campaign=vestidos-noiva-seixal
+```
+
+Os pixéis do Meta, GA4 e TikTok continuam a ler a origem do próprio anúncio; esta linha serve só para o atendimento no WhatsApp.
